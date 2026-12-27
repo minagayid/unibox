@@ -4,6 +4,10 @@
 
 UniBox pairs a React development workspace with a FastAPI service. The two components can be started separately for local evaluation.
 
+![UniBox local services panel with a connection test and example JSON response](docs/previews/overview.jpg)
+
+*Start the API and use Check connection to test the development proxy. The example JSON shows what a healthy response looks like.*
+
 ## Check the services independently
 
 ```mermaid
@@ -31,11 +35,11 @@ Visit [the health endpoint](http://127.0.0.1:8000/health). Expect `{"status":"ok
 
 ```bash
 cd frontend
-npm install
+npm install --ignore-scripts --legacy-peer-deps
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Open the local URL printed by Vite. Select **Check connection**. With the backend running, expect **Connected · status ok**. Stop the backend and retry to check the unavailable state. The right panel always shows the expected response. The development proxy forwards the health request to 127.0.0.1 on port 8000.
 
 ## Stack
 
