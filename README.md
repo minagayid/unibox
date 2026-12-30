@@ -41,6 +41,12 @@ npm run dev
 
 Open the local URL printed by Vite. Select **Check connection**. With the backend running, expect **Connected · status ok**. Stop the backend and retry to check the unavailable state. The right panel always shows the expected response. The development proxy forwards the health request to 127.0.0.1 on port 8000.
 
+## Build and test locally
+
+From the repository root with the same virtual environment active, run `make setup`, then `make test` and `make build`. The tests call FastAPI in process and exercise the client with a mocked health request. The build checks the Python modules and the TypeScript application imported by `frontend/src/main.tsx`, then writes the client to `frontend/dist`. Run `make dev` to launch both processes together.
+
+The experimental stores in `frontend/src/stores` still reference absent service and type modules. They are outside the application entry point. Run `npm --prefix frontend run typecheck:all` to see those unresolved dependencies separately. The desktop packaging scripts and Docker targets are outside this local workflow.
+
 ## Stack
 
 The client uses React and TypeScript. The Python service uses FastAPI. The Compose configuration still references a different directory layout. Use the standalone commands above until the container paths are aligned.
