@@ -1,5 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { conversationService } from '../../services';
+import { requireService } from './services';
+import type { StoreServices } from './services';
+
+const chatThunk = createAsyncThunk.withTypes<{ extra: StoreServices }>();
 
 export interface Message {
   id: string;
@@ -37,14 +40,14 @@ const initialState: ChatState = {
 };
 
 // Async thunks
-export const sendMessage = createAsyncThunk(
+export const sendMessage = chatThunk(
   'chat/sendMessage',
   async (
     { content, conversationId }: { content: string; conversationId?: string },
-    { rejectWithValue }
+    { extra, rejectWithValue }
   ) => {
     try {
-      const response = await conversationService.sendMessage(content, conversationId);
+      const response = await requireService(extra, 'chat').sendMessage(content, conversationId);
       return response;
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'An error occurred');
@@ -52,14 +55,14 @@ export const sendMessage = createAsyncThunk(
   }
 );
 
-export const streamMessage = createAsyncThunk(
+export const streamMessage = chatThunk(
   'chat/streamMessage',
   async (
     { content, conversationId }: { content: string; conversationId?: string },
-    { rejectWithValue, signal }
+    { extra, rejectWithValue, signal }
   ) => {
     try {
-      const response = await conversationService.streamMessage(content, conversationId, signal);
+      const response = await requireService(extra, 'chat').streamMessage(content, conversationId, signal);
       return response;
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'An error occurred');
@@ -74,14 +77,14 @@ const chatSlice = createSlice({
     createConversation: (state) => {
       const newConversation: Conversation = {
         id: `${Date.now()}`,
-  title: 'New Conversation',
-  messages: [],
-  createdAt: new Date(),
-  updatedAt: new Date(),
-};
-state.conversations.unshift(newConversation);
-state.activeConversationId = newConversation.id;
-},
+        title: 'New Conversation',
+        messages: [],
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      state.conversations.unshift(newConversation);
+      state.activeConversationId = newConversation.id;
+    },
     setActiveConversation: (state, action: PayloadAction<string>) => {
       state.activeConversationId = action.payload;
     },

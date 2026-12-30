@@ -1,55 +1,56 @@
 import { createSlice, createAsyncThunk, createEntityAdapter, PayloadAction } from '@reduxjs/toolkit';
-import { agentService } from '../../services';
-import type { AgentDefinition, AgentRun, AgentStatus } from '../../types';
+import { requireService } from './services';
+import type { AgentDefinition, AgentRun, StoreServices } from './services';
+
+const agentThunk = createAsyncThunk.withTypes<{ extra: StoreServices }>();
 
 // Adapter for normalized agent state
 const agentsAdapter = createEntityAdapter<AgentDefinition>({
-  selectId: (agent) => agent.id,
   sortComparer: (a, b) => a.name.localeCompare(b.name),
 });
 
 // Async thunks
-export const loadAgents = createAsyncThunk(
+export const loadAgents = agentThunk(
   'agents/loadAgents',
-  async (_, { rejectWithValue }) => {
+  async (_, { extra, rejectWithValue }) => {
     try {
-      return await agentService.listAgents();
+      return await requireService(extra, 'agents').listAgents();
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Failed to load agents');
     }
   }
 );
 
-export const executeAgent = createAsyncThunk(
+export const executeAgent = agentThunk(
   'agents/executeAgent',
   async (
     { agentId, task }: { agentId: string; task: string },
-    { rejectWithValue }
+    { extra, rejectWithValue }
   ) => {
     try {
-      return await agentService.executeAgent(agentId, task);
+      return await requireService(extra, 'agents').executeAgent(agentId, task);
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Failed to execute agent');
     }
   }
 );
 
-export const installAgent = createAsyncThunk(
+export const installAgent = agentThunk(
   'agents/installAgent',
-  async (agentId: string, { rejectWithValue }) => {
+  async (agentId: string, { extra, rejectWithValue }) => {
     try {
-      return await agentService.installAgent(agentId);
+      return await requireService(extra, 'agents').installAgent(agentId);
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Failed to install agent');
     }
   }
 );
 
-export const uninstallAgent = createAsyncThunk(
+export const uninstallAgent = agentThunk(
   'agents/uninstallAgent',
-  async (agentId: string, { rejectWithValue }) => {
+  async (agentId: string, { extra, rejectWithValue }) => {
     try {
-      return await agentService.uninstallAgent(agentId);
+      return await requireService(extra, 'agents').uninstallAgent(agentId);
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'Failed to uninstall agent');
     }
@@ -122,7 +123,7 @@ const agentsSlice = createSlice({
         state.agentRuns[run.id] = run;
         agentsAdapter.updateOne(state.installedAgents, {
           id: agentId,
-          changes: { status: 'running' as AgentStatus },
+          changes: { status: 'running' },
         });
       })
       .addCase(executeAgent.rejected, (state, action) => {
@@ -142,6 +143,9 @@ const agentsSlice = createSlice({
         state.error = action.payload as string;
       })
       // Uninstall agent
+      .addCase(uninstallAgent.rejected, (state, action) => {
+        state.error = action.payload as string;
+      })
       .addCase(uninstallAgent.fulfilled, (state, action) => {
         agentsAdapter.removeOne(state.installedAgents, action.payload);
       });

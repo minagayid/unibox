@@ -1,18 +1,16 @@
-# Multi-stage build for production
-FROM node:20-slim AS frontend-base
-WORKDIR /app/packages/frontend
-COPY packages/frontend/package.json packages/frontend/pnpm-lock.yaml ./
-RUN corepack enable && pnpm install --frozen-lockfile
-COPY packages/frontend/ .
+FROM node:22-slim AS client
+WORKDIR /build
+COPY frontend/package.json ./
+RUN npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
 
-FROM python:3.12-slim AS backend-base
-WORKDIR /app/packages/backend
-COPY packages/backend/pyproject.toml packages/backend/poetry.lock ./
-RUN pip install poetry && poetry config virtualenvs.create false && poetry install --no-dev
-COPY packages/backend/ .
-
-FROM nginx:alpine AS production
-COPY --from=frontend-base /app/packages/frontend/dist /usr/share/nginx/html
-COPY packages/frontend/nginx.conf /etc/nginx/conf.d/default.conf
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+FROM python:3.12-slim AS local
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1
+RUN python -m pip install --no-cache-dir fastapi uvicorn
+COPY backend/app/ backend/app/
+COPY --from=client /build/dist/ frontend/dist/
+USER 10001:10001
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "backend.app.bundle:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -93,7 +93,7 @@ interface WorkspaceState {
 export const useWorkspaceStore = create<WorkspaceState>()(
   devtools(
     persist(
-      (set, get) => ({
+      (set) => ({
         // Sidebar
         activeSidebarTab: 'explorer',
         setActiveSidebarTab: (tab) => set({ activeSidebarTab: tab }),

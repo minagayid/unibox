@@ -43,13 +43,19 @@ Open the local URL printed by Vite. Select **Check connection**. With the backen
 
 ## Build and test locally
 
-From the repository root with the same virtual environment active, run `make setup`, then `make test` and `make build`. The tests call FastAPI in process and exercise the client with a mocked health request. The build checks the Python modules and the TypeScript application imported by `frontend/src/main.tsx`, then writes the client to `frontend/dist`. Run `make dev` to launch both processes together.
+From the repository root with the same virtual environment active, run `make setup`, then `make test` and `make build`. The tests call FastAPI in process and exercise the client with a mocked health request. The build checks the Python modules and the complete TypeScript source tree, then writes the client to `frontend/dist`. Run `make dev` to launch both processes together.
 
-The experimental stores in `frontend/src/stores` still reference absent service and type modules. They are outside the application entry point. Run `npm --prefix frontend run typecheck:all` to see those unresolved dependencies separately. The desktop packaging scripts and Docker targets are outside this local workflow.
+The experimental stores accept explicit service implementations through Redux Toolkit's `thunk.extraArgument`. Missing services return an error. The local dashboard does not enable agent execution or chat. Use `make typecheck` for all TypeScript sources. Desktop packaging remains experimental.
+
+## Local container
+
+Stop any process using port 8000. With Docker Compose v2 running, use `make docker-up`. Open [the dashboard](http://127.0.0.1:8000/) and select **Check connection**. Run `docker compose ps` to inspect health and `make docker-down` to stop the service.
+
+The image builds the client and serves it from the same origin as FastAPI. Only the loopback port is published. No provider keys, Redis or Postgres services are required.
 
 ## Stack
 
-The client uses React and TypeScript. The Python service uses FastAPI. The Compose configuration still references a different directory layout. Use the standalone commands above until the container paths are aligned.
+The client uses React and TypeScript. The Python service uses FastAPI.
 
 ## Project Structure
 

@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/app/
+!backend/app/**/*.py
+!backend/app/*.py
+!frontend/
+!frontend/package.json
+!frontend/*.config.*
+!frontend/tsconfig*.json
+!frontend/index.html
+!frontend/src/
+!frontend/src/**
